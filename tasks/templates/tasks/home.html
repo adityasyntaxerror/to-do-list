@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My To-Do List</title>
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+<body>
+
+    <h1>My To-Do List</h1>
+
+    <h2>Add New Task</h2>
+
+    <form method="POST" action="{% url 'add_task' %}">
+        {% csrf_token %}
+
+        <input type="text" name="title"
+               placeholder="Enter task title" required>
+
+        <br><br>
+
+        <textarea name="description"
+                  placeholder="Enter task description"></textarea>
+
+        <br><br>
+
+        <button type="submit">Add Task</button>
+    </form>
+
+    <hr>
+
+    <h2>All Tasks</h2>
+
+    {% for task in tasks %}
+
+        <h3>{{ task.title }}</h3>
+        <p>{{ task.description }}</p>
+        <p>{{ task.created_at }}</p>
+
+        {% if task.completed %}
+            <p>Completed</p>
+        {% else %}
+            <p>Pending</p>
+        {% endif %}
+
+        <a href="{% url 'edit_task' task.id %}">Edit</a>
+
+        <form method="POST" action="{% url 'toggle_task' task.id %}">
+            {% csrf_token %}
+
+            {% if task.completed %}
+                <button type="submit">Mark as Pending</button>
+            {% else %}
+                <button type="submit">Mark as Completed</button>
+            {% endif %}
+        </form>
+
+        <form method="POST" action="{% url 'delete_task' task.id %}">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+        </form>
+
+        <hr>
+
+    {% empty %}
+        <p>No tasks available. Add your first task!</p>
+    {% endfor %}
+
+</body>
+</html>
